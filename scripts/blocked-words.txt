@@ -5,7 +5,9 @@
 # Licence: Creative Commons Attribution 4.0 International (CC BY 4.0),
 # https://creativecommons.org/licenses/by/4.0/
 # Changes: lowercased; entries with digits, symbols, or emoji removed;
-# duplicates removed. A phrase is matched with its spaces removed.
+# duplicates removed; "escort" removed (an ordinary word). A phrase is
+# matched when its words appear one after another in a name, or with its
+# spaces removed.
 #
 # One lowercase word per line. Lines starting with # are comments.
 # The community server's check copies the matching rules in ThemeNameCheck.swift.
@@ -141,7 +143,6 @@ ecchi
 ejaculation
 erotic
 erotism
-escort
 eunuch
 fag
 faggot

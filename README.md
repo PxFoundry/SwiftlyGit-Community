@@ -16,7 +16,7 @@ Make a theme in the Theme Editor, then choose Share with the Community. SwiftlyG
 
 ## Submitting by hand
 
-Add your theme as `themes/<name>.swiftlytheme` and open a pull request. The file name is the theme's name in lowercase, with letters and digits separated by single dashes, so "Midnight Harbor" is `midnight-harbor.swiftlytheme`. A check runs on every pull request and tells you what to fix.
+Add your theme as `themes/<name>.swiftlytheme` and open a pull request. The file name is the theme's name in lowercase, with letters and digits separated by single dashes, so "Midnight Harbor" is `midnight-harbor.swiftlytheme`. A check runs on every pull request and tells you what to fix: it turns down a name that is a built-in theme's (like "Atom One Dark") or that contains a word on the blocked list, and a theme that is a symbolic link instead of a file.
 
 **Opening a pull request means you agree to release your theme under CC0 1.0 (public domain).**
 
@@ -42,7 +42,7 @@ Colors are six-digit hex, like `#1E2230`. Each key under `scopes` is a highlight
 ## Review guidelines
 
 - Text is easy to read against the background.
-- The name is original: not another theme's name, and not a trademark.
+- The name is original: not another theme's name (the themes SwiftlyGit comes with included), and not a trademark.
 - Nothing offensive in the name.
 
 ## License

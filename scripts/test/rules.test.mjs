@@ -6,10 +6,13 @@ import assert from "node:assert/strict";
 import {
   ThemeError,
   blockedWords,
+  builtInThemeNames,
   containsBlockedWord,
   decodeTheme,
   encodeTheme,
+  displayName,
   foldedTokens,
+  isBuiltInName,
   isDark,
   isScopeKey,
   maximumFileSize,
@@ -125,6 +128,15 @@ test("names with invisible formatting are turned down", () => {
   for (const name of ["Dark\u202EMode", "Zero\u200BWidth", "Bom\uFEFFName", "\uFEFFLeading", "Next\u0085Line"]) {
     assert.deepEqual(decodeError(theme((t) => { t.name = name; })), ["badName"], JSON.stringify(name));
   }
+});
+
+test("names with other invisible or odd characters are turned down", () => {
+  const names = ["Line\u2028Break", "Para\u2029Break", "Private\uE000Use", "Private\u{F0000}Plane", "Unassigned\u0378Here",
+    "Unassigned\u{E0080}Tag", "Filler\u115FA", "Filler\u1160B", "Filler\u3164C", "Filler\uFFA0D"];
+  for (const name of names) {
+    assert.deepEqual(decodeError(theme((t) => { t.name = name; })), ["badName"], JSON.stringify(name));
+  }
+  assert.equal(decodeError(theme((t) => { t.name = "Café 한글 Nuit"; })), null);
 });
 
 test("the name is trimmed of the same spaces and line breaks the app trims", () => {
@@ -258,8 +270,72 @@ test("marks the app's folding removes don't split a word", () => {
 
 test("accents and capitals are folded before matching", () => {
   const words = parseBlockedWords("# comment\n\n  Bad Word \nnaïve\n");
-  assert.deepEqual([...words].sort(), ["badword", "naive"]);
+  assert.deepEqual([...words].sort(), ["bad word", "badword", "naive"]);
   assert.equal(containsBlockedWord("NAÏVE colors", words), true);
   assert.equal(containsBlockedWord("B4D W0RD", words), true);
   assert.equal(containsBlockedWord("Badwords", words), false);
+});
+
+/// A mild entry, so the list's actual contents are pinned without spelling
+/// out anything worse here.
+test("a known entry is blocked", () => {
+  assert.ok(blockedWords.has("bollocks"));
+  assert.equal(nameProblem("Bollocks Blue"), blocked);
+});
+
+test("escort is an ordinary word", () => {
+  assert.equal(blockedWords.has("escort"), false);
+  assert.equal(nameProblem("Escort"), null);
+});
+
+test("phrases match their words inside a longer name", () => {
+  const words = parseBlockedWords("# comment\nblue moon\nfoo\n");
+  assert.deepEqual([...words].sort(), ["blue moon", "bluemoon", "foo"]);
+  assert.equal(containsBlockedWord("Blue Moon", words), true);
+  assert.equal(containsBlockedWord("Once in a Blue Moon Theme", words), true);
+  assert.equal(containsBlockedWord("Bl\u00FCe-Mo0n Night", words), true);
+  assert.equal(containsBlockedWord("Moon Blue", words), false);
+  assert.equal(containsBlockedWord("Blue Harvest Moon", words), false);
+  assert.equal(containsBlockedWord("Bluemoonlight", words), false);
+});
+
+test("a phrase from the list is found inside a name", () => {
+  const phrase = [...blockedWords].find((w) => w.includes(" "));
+  assert.ok(phrase);
+  assert.equal(nameProblem(`My ${phrase} Theme`), blocked);
+});
+
+// MARK: Built-in theme names
+
+const builtIn = "A built-in theme already has that name.";
+
+test("the built-in theme list loads", () => {
+  assert.ok(builtInThemeNames.length > 200);
+  assert.ok(builtInThemeNames.includes("atom-one-dark"));
+  assert.ok(builtInThemeNames.every((name) => /^[a-z0-9][a-z0-9_-]*$/.test(name)));
+});
+
+test("a built-in theme's name is shown as the app shows it", () => {
+  assert.equal(displayName("atom-one-dark"), "Atom One Dark");
+  assert.equal(displayName("base16_tomorrow-night"), "Base16 Tomorrow Night");
+  assert.equal(displayName("1c-light"), "1c Light");
+});
+
+test("a built-in theme's name is taken", () => {
+  assert.equal(nameProblem("Atom One Dark"), builtIn);
+  assert.equal(nameProblem("atom one dark"), builtIn);
+  assert.equal(nameProblem("Atom One Darker"), null);
+  assert.equal(new ThemeError("builtInName").message, builtIn);
+});
+
+test("built-in names compare without accents, case, or extra spaces", () => {
+  assert.equal(nameProblem("  \u00C1tom   One\tD\u00E1rk "), builtIn);
+  assert.equal(nameProblem("GITH\u00DCB"), builtIn);
+  assert.equal(isBuiltInName("Atom\u00A0One Dark"), true);
+  assert.equal(isBuiltInName("AtomOne Dark"), false);
+});
+
+test("a blocked word is reported before a built-in name", () => {
+  assert.equal(isBuiltInName("Nord", ["nord"]), true);
+  assert.equal(nameProblem("Bollocks"), blocked);
 });

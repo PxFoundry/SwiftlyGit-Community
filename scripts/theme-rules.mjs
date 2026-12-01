@@ -1,7 +1,8 @@
 // The rules a shared SwiftlyGit theme must follow, copied from the app's
 // EditorTheme.swift and ThemeNameCheck.swift. The community repository's
-// checks use this same file (as scripts/theme-rules.mjs), so change the app,
-// this file, and that copy together.
+// checks use this same file (as scripts/theme-rules.mjs), with the same
+// blocked-words.txt and builtin-themes.txt beside it, so change the app, this
+// file, and that copy together.
 import { readFileSync } from "node:fs";
 
 export const currentFormat = 1;
@@ -29,6 +30,7 @@ function themeErrorMessage(code, value) {
     case "badScope": return `\u201C${value}\u201D isn't a kind of code a theme can color.`;
     case "tooManyScopes": return "A theme can color at most 200 kinds of code.";
     case "blockedName": return "Choose a name without that word.";
+    case "builtInName": return "A built-in theme already has that name.";
     default: return "This file isn't a SwiftlyGit theme.";
   }
 }
@@ -108,7 +110,7 @@ export function validateTheme(theme) {
 
   const name = trimSpaces(theme.name);
   const length = graphemeCount(name);
-  if (length === 0 || length > maximumNameLength || /[\p{Cc}\p{Cf}]/u.test(name)) {
+  if (length === 0 || length > maximumNameLength || hasHiddenCharacter(name)) {
     throw new ThemeError("badName");
   }
   if (!isHexColor(theme.background)) throw new ThemeError("badColor", theme.background);
@@ -121,6 +123,13 @@ export function validateTheme(theme) {
     const color = theme.scopes[key]?.color;
     if (color !== undefined && color !== null && !isHexColor(color)) throw new ThemeError("badColor", color);
   }
+}
+
+/// True when the name has a character that hides or changes how it reads:
+/// a control or format character, a line or paragraph separator, a private
+/// use or unassigned code point, or a Hangul filler (which draws as blank).
+function hasHiddenCharacter(name) {
+  return /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Co}\p{Cn}\u115F\u1160\u3164\uFFA0]/u.test(name);
 }
 
 /// `#` and exactly six hex digits, either case.
@@ -186,30 +195,83 @@ export function foldedTokens(name) {
   return tokens;
 }
 
-/// A name is blocked when one of its words is a blocked word, or when the
-/// whole name with the separators removed is one (so "b a d w o r d" is
-/// caught). A blocked word inside a longer, ordinary word is fine.
+/// A name is blocked when one of its words is a blocked word, when a list
+/// phrase's words appear one after another in it ("ball gag" in "Big Ball
+/// Gag"), or when the whole name with the separators removed is a list entry
+/// (so "b a d w o r d" is caught). A blocked word inside a longer, ordinary
+/// word is fine.
 export function containsBlockedWord(name, words = blockedWords) {
   const tokens = foldedTokens(name);
-  return tokens.some((token) => words.has(token)) || words.has(tokens.join(""));
+  if (tokens.some((token) => words.has(token)) || words.has(tokens.join(""))) return true;
+  for (let start = 0; start < tokens.length; start++) {
+    for (let end = start + 2; end <= tokens.length; end++) {
+      if (words.has(tokens.slice(start, end).join(" "))) return true;
+    }
+  }
+  return false;
+}
+
+/// True when the name, ignoring case, accents, and extra spaces, is a
+/// built-in theme's name as the app shows it.
+export function isBuiltInName(name, builtIns = builtInThemeNames) {
+  const wanted = comparableName(name);
+  return builtIns.some((file) => comparableName(displayName(file)) === wanted);
+}
+
+/// A built-in theme's name as the app shows it: its file name split at `-`
+/// and `_`, each word starting with a capital ("atom-one-dark" is "Atom One
+/// Dark").
+export function displayName(file) {
+  return file.split(/[-_]/).filter(Boolean)
+    .map((word) => { const [first = "", ...rest] = graphemes(word); return first.toUpperCase() + rest.join(""); })
+    .join(" ");
+}
+
+function comparableName(name) {
+  return foldCase(foldAccents(trimSpaces(name).replace(/[\p{Zs}\t\n\v\f\r\u0085\u2028\u2029]+/gu, " ")));
+}
+
+/// Which name rule the name breaks, in the app's order (`blockedName`, then
+/// `builtInName`), or null when it's fine to share.
+export function nameErrorCode(name) {
+  if (containsBlockedWord(name)) return "blockedName";
+  if (isBuiltInName(name)) return "builtInName";
+  return null;
 }
 
 /// null when the name is fine to share, otherwise a sentence to show.
 export function nameProblem(name) {
-  return containsBlockedWord(name) ? themeErrorMessage("blockedName") : null;
+  const code = nameErrorCode(name);
+  return code ? themeErrorMessage(code) : null;
 }
 
-/// A word list, one word per line, with `#` comments. Phrases have their
-/// spaces removed.
+/// A word list, one entry per line, with `#` comments. Each entry is kept
+/// with its spaces removed; a phrase is also kept as its words joined by
+/// single spaces, to find those words one after another in a name.
 export function parseBlockedWords(text) {
   const words = new Set();
-  for (const line of text.split(/\r\n|[\n\v\f\r\u0085\u2028\u2029]/)) {
-    const trimmed = line.replace(/^[\t\p{Zs}]+|[\t\p{Zs}]+$/gu, "");
-    if (!trimmed || trimmed.startsWith("#")) continue;
-    const word = foldedTokens(trimmed).join("");
-    if (word) words.add(word);
+  for (const line of listLines(text)) {
+    const tokens = foldedTokens(line);
+    if (tokens.length === 0) continue;
+    words.add(tokens.join(""));
+    if (tokens.length > 1) words.add(tokens.join(" "));
   }
   return words;
+}
+
+/// The built-in themes' file names, one per line, with `#` comments.
+export function parseBuiltInThemes(text) {
+  return listLines(text);
+}
+
+/// A list file's lines, trimmed, without blank lines or `#` comments.
+function listLines(text) {
+  const lines = [];
+  for (const line of text.split(/\r\n|[\n\v\f\r\u0085\u2028\u2029]/)) {
+    const trimmed = line.replace(/^[\t\p{Zs}]+|[\t\p{Zs}]+$/gu, "");
+    if (trimmed && !trimmed.startsWith("#")) lines.push(trimmed);
+  }
+  return lines;
 }
 
 // MARK: Text helpers matching Foundation's
@@ -244,7 +306,8 @@ const caseFoldings = {
 /// character (emoji skin tones, halfwidth voiced sound marks, the zero-width
 /// non-joiner, a few spacing vowel signs), but keeps other spacing marks (as
 /// in Devanagari). Checked against Foundation for every code point up to
-/// U+2FFFF; only characters newer than this Node's Unicode differ.
+/// U+2FFFF; only characters newer than this Node's Unicode differ, and a name
+/// with one of those is turned down as unassigned before it gets here.
 function foldAccents(text) {
   return text.normalize("NFD").replace(/[\p{Mn}\p{Me}\p{Grapheme_Extend}\u{1F3FB}-\u{1F3FF}]/gu, "").normalize("NFC");
 }
@@ -263,4 +326,9 @@ function graphemeCount(text) {
 /// The list beside this file, the same one the app bundles.
 export const blockedWords = parseBlockedWords(
   readFileSync(new URL("./blocked-words.txt", import.meta.url), "utf8"),
+);
+
+/// The file names of the themes the app comes with, from the file beside this one.
+export const builtInThemeNames = parseBuiltInThemes(
+  readFileSync(new URL("./builtin-themes.txt", import.meta.url), "utf8"),
 );

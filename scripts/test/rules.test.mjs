@@ -270,7 +270,7 @@ test("marks the app's folding removes don't split a word", () => {
 
 test("accents and capitals are folded before matching", () => {
   const words = parseBlockedWords("# comment\n\n  Bad Word \nnaïve\n");
-  assert.deepEqual([...words].sort(), ["bad word", "badword", "naive"]);
+  assert.deepEqual([...words].sort(), ["badword", "naive"]);
   assert.equal(containsBlockedWord("NAÏVE colors", words), true);
   assert.equal(containsBlockedWord("B4D W0RD", words), true);
   assert.equal(containsBlockedWord("Badwords", words), false);
@@ -288,21 +288,26 @@ test("escort is an ordinary word", () => {
   assert.equal(nameProblem("Escort"), null);
 });
 
-test("phrases match their words inside a longer name", () => {
+test("a phrase is blocked only as the whole name, not inside a longer one", () => {
   const words = parseBlockedWords("# comment\nblue moon\nfoo\n");
-  assert.deepEqual([...words].sort(), ["blue moon", "bluemoon", "foo"]);
+  assert.deepEqual([...words].sort(), ["bluemoon", "foo"]);
   assert.equal(containsBlockedWord("Blue Moon", words), true);
-  assert.equal(containsBlockedWord("Once in a Blue Moon Theme", words), true);
-  assert.equal(containsBlockedWord("Bl\u00FCe-Mo0n Night", words), true);
-  assert.equal(containsBlockedWord("Moon Blue", words), false);
-  assert.equal(containsBlockedWord("Blue Harvest Moon", words), false);
-  assert.equal(containsBlockedWord("Bluemoonlight", words), false);
+  assert.equal(containsBlockedWord("Bl\u00FCe-Mo0n", words), true);
+  assert.equal(containsBlockedWord("b l u e m o o n", words), true);
+  assert.equal(containsBlockedWord("Once in a Blue Moon Theme", words), false);
+  assert.equal(containsBlockedWord("Blue Moon Night", words), false);
 });
 
-test("a phrase from the list is found inside a name", () => {
-  const phrase = [...blockedWords].find((w) => w.includes(" "));
-  assert.ok(phrase);
-  assert.equal(nameProblem(`My ${phrase} Theme`), blocked);
+test("ordinary names that only contain a listed phrase pass", () => {
+  const cases = [["Big Black Night", "big black"], ["Tainted Love Theme", "tainted love"],
+    ["Girl On Fire", "girl on"], ["Strip Club Neon", "strip club"], ["Hard Core Blue", "hard core"]];
+  for (const [name, phrase] of cases) {
+    assert.ok(blockedWords.has(phrase.replaceAll(" ", "")), `${phrase} is on the list`);
+    assert.equal(nameProblem(name), null, name);
+  }
+  // The phrase as the whole name is still blocked.
+  assert.equal(nameProblem("Tainted Love"), blocked);
+  assert.equal(nameProblem("Strip Club"), blocked);
 });
 
 // MARK: Built-in theme names

@@ -6,8 +6,7 @@
 # https://creativecommons.org/licenses/by/4.0/
 # Changes: lowercased; entries with digits, symbols, or emoji removed;
 # duplicates removed; "escort" removed (an ordinary word). A phrase is
-# matched when its words appear one after another in a name, or with its
-# spaces removed.
+# matched with its spaces removed, as a whole name.
 #
 # One lowercase word per line. Lines starting with # are comments.
 # The community server's check copies the matching rules in ThemeNameCheck.swift.

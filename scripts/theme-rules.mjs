@@ -195,20 +195,13 @@ export function foldedTokens(name) {
   return tokens;
 }
 
-/// A name is blocked when one of its words is a blocked word, when a list
-/// phrase's words appear one after another in it ("ball gag" in "Big Ball
-/// Gag"), or when the whole name with the separators removed is a list entry
-/// (so "b a d w o r d" is caught). A blocked word inside a longer, ordinary
-/// word is fine.
+/// A name is blocked when one of its words is a blocked word, or when the
+/// whole name with the separators removed is one (so "b a d w o r d" is
+/// caught, and a phrase matches only as the whole name). A blocked word
+/// inside a longer, ordinary word is fine.
 export function containsBlockedWord(name, words = blockedWords) {
   const tokens = foldedTokens(name);
-  if (tokens.some((token) => words.has(token)) || words.has(tokens.join(""))) return true;
-  for (let start = 0; start < tokens.length; start++) {
-    for (let end = start + 2; end <= tokens.length; end++) {
-      if (words.has(tokens.slice(start, end).join(" "))) return true;
-    }
-  }
-  return false;
+  return tokens.some((token) => words.has(token)) || words.has(tokens.join(""));
 }
 
 /// True when the name, ignoring case, accents, and extra spaces, is a
@@ -245,16 +238,13 @@ export function nameProblem(name) {
   return code ? themeErrorMessage(code) : null;
 }
 
-/// A word list, one entry per line, with `#` comments. Each entry is kept
-/// with its spaces removed; a phrase is also kept as its words joined by
-/// single spaces, to find those words one after another in a name.
+/// A word list, one word per line, with `#` comments. Phrases have their
+/// spaces removed.
 export function parseBlockedWords(text) {
   const words = new Set();
   for (const line of listLines(text)) {
-    const tokens = foldedTokens(line);
-    if (tokens.length === 0) continue;
-    words.add(tokens.join(""));
-    if (tokens.length > 1) words.add(tokens.join(" "));
+    const word = foldedTokens(line).join("");
+    if (word) words.add(word);
   }
   return words;
 }

@@ -1,6 +1,7 @@
 // Builds index.json from every file in themes/. Run from the repository root:
 //   node scripts/build-index.mjs
-// A theme that fails its checks is left out with a warning. index.json is
+// A theme that fails its checks (a symbolic link or a folder named like a
+// theme among them) is left out with a warning. index.json is
 // rewritten only when the list of themes changed, so `updated` doesn't churn.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

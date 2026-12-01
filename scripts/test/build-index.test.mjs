@@ -1,7 +1,7 @@
 // Run with: node --test scripts/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildIndex, writeIndex } from "../build-index.mjs";
@@ -65,6 +65,28 @@ test("a file must be named after its theme's name", () => {
 test("a blocked word in the name is refused", () => {
   const { themes } = folder({ "fuck.swiftlytheme": theme("Fuck") });
   assert.ok(checkThemeFile(join(themes, "fuck.swiftlytheme")).problem);
+});
+
+test("a built-in theme's name is refused", () => {
+  const { themes } = folder({ "atom-one-dark.swiftlytheme": theme("Atom One Dark") });
+  assert.equal(checkThemeFile(join(themes, "atom-one-dark.swiftlytheme")).problem,
+    "A built-in theme already has that name. Choose another name.");
+});
+
+test("a symbolic link or a folder named like a theme is refused, and left out of the index", () => {
+  const { root, themes } = folder({ "good.swiftlytheme": theme("Good") });
+  writeFileSync(join(root, "elsewhere.swiftlytheme"), encodeTheme(theme("Elsewhere")));
+  symlinkSync(join(root, "elsewhere.swiftlytheme"), join(themes, "elsewhere.swiftlytheme"));
+  symlinkSync(join(root, "missing"), join(themes, "broken.swiftlytheme"));
+  mkdirSync(join(themes, "folder.swiftlytheme"));
+  for (const file of ["elsewhere.swiftlytheme", "broken.swiftlytheme"]) {
+    assert.equal(checkThemeFile(join(themes, file)).problem, "A theme must be a file itself, not a symbolic link.", file);
+  }
+  assert.equal(checkThemeFile(join(themes, "folder.swiftlytheme")).problem, "A theme must be a regular file.");
+  const warnings = [];
+  const index = buildIndex(themes, now, (message) => warnings.push(message));
+  assert.deepEqual(index.themes.map((entry) => entry.file), ["good.swiftlytheme"]);
+  assert.equal(warnings.length, 3);
 });
 
 test("index.json is rewritten only when the themes change", () => {

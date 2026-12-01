@@ -3,21 +3,23 @@
 //   node scripts/validate.mjs themes/a.swiftlytheme ...   (the files named, for local use)
 // Anything outside themes/ is ignored (those changes are reviewed by hand). Anything
 // inside themes/ must be a `themes/<name>.swiftlytheme` file (or themes/.gitkeep).
-// Deleted files aren't listed. Exits 1 if any change has a problem.
+// Deleted files aren't listed; a file changed into a symbolic link is, and is
+// turned down. Exits 1 if any change has a problem.
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { lstatSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { checkThemeFile } from "./check-theme-file.mjs";
 
 const themePattern = /^themes\/[^/]+\.swiftlytheme$/;
 
-/// The paths git says were added, changed, or renamed in the pull request,
-/// spelled out exactly (no quoting of unusual names).
-export function changedPaths(baseRef) {
+/// The paths git says were added, changed, renamed, or changed in type (a
+/// file made a symbolic link) in the pull request, spelled out exactly (no
+/// quoting of unusual names).
+export function changedPaths(baseRef, cwd = process.cwd()) {
   const output = execFileSync(
     "git",
-    ["-c", "core.quotepath=off", "diff", "-z", "--name-only", "--diff-filter=AMR", `origin/${baseRef}...HEAD`],
-    { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+    ["-c", "core.quotepath=off", "diff", "-z", "--name-only", "--diff-filter=AMRT", `origin/${baseRef}...HEAD`],
+    { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, cwd },
   );
   return output.split("\0").filter(Boolean);
 }
@@ -66,7 +68,8 @@ function main() {
     report(path, problem);
   }
   for (const file of themes) {
-    if (!existsSync(file)) continue;
+    // Named on the command line but not there; a broken link is still checked.
+    if (!isPresent(file)) continue;
     const { problem } = checkThemeFile(file);
     if (problem) {
       failed = true;
@@ -77,6 +80,15 @@ function main() {
   }
   if (themes.length === 0 && problems.length === 0) console.log("No theme files changed.");
   process.exit(failed ? 1 : 0);
+}
+
+function isPresent(path) {
+  try {
+    lstatSync(path);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function requiredBaseRef() {

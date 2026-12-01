@@ -147,7 +147,7 @@ test("error messages are the app's", () => {
   assert.equal(new ThemeError("tooLarge").message, "This theme file is too large. Theme files can be up to 32 KB.");
   assert.equal(new ThemeError("notATheme").message, "This file isn't a SwiftlyGit theme.");
   assert.equal(new ThemeError("newerFormat", 2).message, "This theme was made by a newer version of SwiftlyGit. Update SwiftlyGit to use it.");
-  assert.equal(new ThemeError("badName").message, "A theme's name must be 1 to 40 characters, with no control characters.");
+  assert.equal(new ThemeError("badName").message, "A theme's name must be 1 to 40 characters, with no hidden or unusual characters.");
   assert.equal(new ThemeError("badColor", "red").message, "\u201Cred\u201D isn't a color. Colors look like #RRGGBB.");
   assert.equal(new ThemeError("badScope", "a b").message, "\u201Ca b\u201D isn't a kind of code a theme can color.");
   assert.equal(new ThemeError("tooManyScopes").message, "A theme can color at most 200 kinds of code.");

@@ -25,7 +25,7 @@ function themeErrorMessage(code, value) {
   switch (code) {
     case "tooLarge": return "This theme file is too large. Theme files can be up to 32 KB.";
     case "newerFormat": return "This theme was made by a newer version of SwiftlyGit. Update SwiftlyGit to use it.";
-    case "badName": return "A theme's name must be 1 to 40 characters, with no control characters.";
+    case "badName": return "A theme's name must be 1 to 40 characters, with no hidden or unusual characters.";
     case "badColor": return `\u201C${value}\u201D isn't a color. Colors look like #RRGGBB.`;
     case "badScope": return `\u201C${value}\u201D isn't a kind of code a theme can color.`;
     case "tooManyScopes": return "A theme can color at most 200 kinds of code.";
@@ -314,9 +314,11 @@ function graphemeCount(text) {
 }
 
 /// The list beside this file, the same one the app bundles.
+/// An empty list (a bad copy) stops loading, so no name passes unchecked.
 export const blockedWords = parseBlockedWords(
   readFileSync(new URL("./blocked-words.txt", import.meta.url), "utf8"),
 );
+if (blockedWords.size === 0) throw new Error("blocked-words.txt has no entries");
 
 /// The file names of the themes the app comes with, from the file beside this one.
 export const builtInThemeNames = parseBuiltInThemes(

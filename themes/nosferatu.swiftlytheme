@@ -1,0 +1,173 @@
+{
+  "author": "kdbdallas",
+  "background": "#2B2B2B",
+  "basedOn": "darcula",
+  "foreground": "#A9B7C6",
+  "format": 1,
+  "id": "945044B5-A39A-417C-BDAB-14258FBDFBB6",
+  "name": "Nosferatu",
+  "scopes": {
+    "addition": {
+      "color": "#6A8759"
+    },
+    "attr": {
+      "color": "#9CA7B3"
+    },
+    "attribute": {
+      "color": "#A1ACB8"
+    },
+    "built_in": {
+      "color": "#629755"
+    },
+    "bullet": {
+      "color": "#4EADE5"
+    },
+    "char.escape": {
+      "color": "#A9B6C6"
+    },
+    "class": {
+      "color": "#008573"
+    },
+    "code": {
+      "color": "#6A8759"
+    },
+    "comment": {
+      "color": "#747474"
+    },
+    "deletion": {
+      "color": "#4EADE5"
+    },
+    "doctag": {
+      "color": "#747474"
+    },
+    "emphasis": {
+      "color": "#CC7832",
+      "italic": true
+    },
+    "formula": {
+      "color": "#A2AFBE"
+    },
+    "function": {
+      "color": "#BF803C"
+    },
+    "keyword": {
+      "color": "#EA4E13"
+    },
+    "keyword.hljs-atrule": {
+      "color": "#629755"
+    },
+    "link": {
+      "color": "#689757"
+    },
+    "literal": {
+      "color": "#689757"
+    },
+    "meta": {
+      "color": "#B9B9C8"
+    },
+    "meta.keyword": {
+      "bold": true,
+      "color": "#AAB8C8"
+    },
+    "meta.prompt_": {
+      "color": "#AAB8C8"
+    },
+    "meta.string": {
+      "color": "#AAB8C8"
+    },
+    "name": {
+      "color": "#A8B5C5"
+    },
+    "number": {
+      "color": "#689757"
+    },
+    "operator": {
+      "color": "#C6BE11"
+    },
+    "params": {
+      "color": "#8A8F9F"
+    },
+    "property": {
+      "color": "#A0ABB6"
+    },
+    "punctuation": {
+      "color": "#C6BE11"
+    },
+    "quote": {
+      "color": "#629755"
+    },
+    "regexp": {
+      "color": "#629755"
+    },
+    "section": {
+      "color": "#BF803C"
+    },
+    "selector-attr": {
+      "color": "#A0ABB6"
+    },
+    "selector-class": {
+      "color": "#A0ABB6"
+    },
+    "selector-id": {
+      "color": "#A0ABB6"
+    },
+    "selector-pseudo": {
+      "color": "#A0ABB6"
+    },
+    "selector-tag": {
+      "color": "#EA4E13"
+    },
+    "string": {
+      "color": "#6A8759"
+    },
+    "strong": {
+      "bold": true,
+      "color": "#BBB529"
+    },
+    "subst": {
+      "color": "#A9B7C6"
+    },
+    "symbol": {
+      "color": "#689757"
+    },
+    "tag": {
+      "color": "#A8B5C5"
+    },
+    "template-tag": {
+      "color": "#CC7832"
+    },
+    "template-variable": {
+      "color": "#8A8F9F"
+    },
+    "title": {
+      "color": "#BF803C"
+    },
+    "title.class_": {
+      "color": "#008573"
+    },
+    "title.class_.inherited__": {
+      "color": "#008573"
+    },
+    "title.function_": {
+      "color": "#BF803C"
+    },
+    "title.function_.invoke__": {
+      "color": "#BF803C"
+    },
+    "type": {
+      "color": "#008573"
+    },
+    "variable": {
+      "color": "#8A8F9F"
+    },
+    "variable.constant": {
+      "color": "#8A8F9F"
+    },
+    "variable.constant_": {
+      "color": "#689757"
+    },
+    "variable.language": {
+      "color": "#8A8F9F"
+    }
+  }
+}

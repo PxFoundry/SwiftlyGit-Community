@@ -45,6 +45,6 @@ Colors are six-digit hex, like `#1E2230`. Each key under `scopes` is a highlight
 - The name is original: not another theme's name, and not a trademark.
 - Nothing offensive in the name.
 
-## Licence
+## License
 
 Every theme in this repository is released under [CC0 1.0 Universal](LICENSE): no rights reserved.

@@ -21,6 +21,6 @@ jobs:
       - name: Run the checks' own tests
         run: node --test scripts/test/*.test.mjs
       - name: Check the changed themes
-        run: |
-          git diff --name-only origin/${{ github.base_ref }}...HEAD -- themes > changed.txt
-          node scripts/validate.mjs $(cat changed.txt)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/validate.mjs

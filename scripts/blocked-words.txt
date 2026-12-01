@@ -2,6 +2,7 @@
 #
 # Source: "List of Dirty, Naughty, Obscene, and Otherwise Bad Words" (English),
 # https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words
+# © 2012–2020 Shutterstock, Inc.
 # Licence: Creative Commons Attribution 4.0 International (CC BY 4.0),
 # https://creativecommons.org/licenses/by/4.0/
 # Changes: lowercased; entries with digits, symbols, or emoji removed;

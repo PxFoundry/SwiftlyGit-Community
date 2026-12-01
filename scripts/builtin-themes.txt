@@ -1,7 +1,7 @@
 # The file names of the themes SwiftlyGit comes with (HighlighterSwift's styles),
 # one per line. A shared theme can't take one's name as the app shows it.
-# Made from the app's Vendor/HighlighterSwift/Sources/Assets/styles/*.css:
-#   ls styles/*.css | xargs -n1 basename | sed 's/\.css$//' | LC_ALL=C sort
+# Made from the app's Vendor/HighlighterSwift/Sources/Assets/styles/*.css
+# by Scripts/sync-community-theme-lists.sh in the SwiftlyGit repository.
 1c-light
 3024
 a11y-dark
